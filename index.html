@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caisse braderie — IZAC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --encre:#0e1b33; --encre-2:#16264a; --encre-3:#24375f;
+  --fond:#e8ecf2; --papier:#ffffff; --trait:#d9dfe8; --trait-2:#eef1f5;
+  --texte:#18202e; --gris:#667185; --gris-2:#98a1b2;
+  --homme:#2f5bd3; --acc:#b5672c; --enf:#0b8f80;
+  --carte:#2443a8; --especes:#1f7a4d; --remise:#c9952b; --danger:#b3362b;
+  --ui:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:var(--ui);background:var(--fond);color:var(--texte);font-size:14px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+
+/* ---------- Structure ---------- */
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
+.rail{background:var(--encre);color:#fff;display:flex;flex-direction:column;padding:26px 18px 20px}
+.brand{padding:0 8px 26px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand .w{font-size:30px;font-weight:800;letter-spacing:.32em;line-height:1}
+.brand .s{margin-top:8px;font-size:13px;color:#aeb9d0}
+.nav{display:flex;flex-direction:column;gap:4px;margin-top:22px}
+.nav button{display:flex;align-items:center;gap:12px;background:none;border:0;padding:12px 12px;border-radius:10px;font-size:15px;font-weight:600;color:#c4cde0;cursor:pointer;text-align:left}
+.nav button svg{width:19px;height:19px;flex:none}
+.nav button:hover{background:var(--encre-2);color:#fff}
+.nav button.on{background:#fff;color:var(--encre)}
+.sync{display:flex;align-items:flex-start;gap:9px;margin:16px 8px 0;padding:10px 12px;border-radius:10px;background:var(--encre-2);font-size:12.5px;font-weight:600;line-height:1.35;color:#dfe5f1}
+.sync i{width:10px;height:10px;border-radius:50%;flex:none;margin-top:3px;background:#8a94a8}
+.sync.ok i{background:#3ccf86}.sync.wait i{background:#f0b23a}.sync.err i{background:#ff5a4f}
+.sync.err{background:#5a1f22;color:#fff}
+.stsel{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.stsel select{font:inherit;font-size:13px;font-weight:600;padding:7px 10px;border:1px solid var(--trait);border-radius:9px;background:#fff;color:var(--texte)}
+.cname{display:inline-block;font-size:11px;font-weight:700;color:var(--gris);background:var(--trait-2);border-radius:5px;padding:1px 6px;margin-left:4px}
+.session{margin-top:auto;background:var(--encre-2);border-radius:14px;padding:16px}
+.session .clock{font-size:28px;font-weight:700;letter-spacing:.02em}
+.session .day{font-size:12px;color:#aeb9d0;margin-top:2px}
+.session dl{margin:14px 0 0;display:grid;grid-template-columns:1fr auto;gap:8px 10px;font-size:13px}
+.session dt{color:#aeb9d0}
+.session dd{margin:0;font-weight:700;text-align:right}
+.view{display:none;min-width:0}
+.view.on{display:grid}
+
+/* ---------- Caisse ---------- */
+#vCaisse{grid-template-columns:1fr 370px;height:100vh;min-height:0}
+.shop{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{display:flex;align-items:center;gap:14px;padding:16px 26px 12px}
+.seg{display:flex;background:#dde3ec;border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:none;padding:9px 13px;border-radius:9px;font-size:14px;font-weight:600;color:#475169;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.seg button i{width:9px;height:9px;border-radius:3px;background:var(--c);display:inline-block}
+.seg button.on{background:#fff;color:var(--texte);box-shadow:0 1px 2px rgba(14,27,51,.12)}
+.search{flex:1;position:relative;max-width:420px;margin-left:auto}
+.search input{width:100%;border:1px solid var(--trait);background:#fff;border-radius:12px;padding:11px 14px 11px 40px;font:inherit;font-size:14px}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;color:var(--gris-2)}
+.search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--ui);font-size:11px;color:var(--gris);background:var(--trait-2);border:1px solid var(--trait);border-radius:5px;padding:2px 6px}
+.catalog{flex:1;overflow:auto;padding:0 26px 20px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:9px;align-content:start;--cols:5}
+.catalog>.noresult{grid-column:1/-1}
+@media (min-width:1360px){.catalog{--cols:6}}
+.sect{grid-column:span min(var(--n),var(--cols));min-width:0}
+.sect .grid{grid-template-columns:repeat(min(var(--n),var(--cols)),minmax(0,1fr))}
+.sect.small{grid-column:span 1}
+.sect.small .grid{grid-template-columns:1fr!important}
+.sect{margin-top:4px}
+.sect h2{display:flex;align-items:baseline;gap:10px;font-size:15px;font-weight:700;margin:6px 0 7px}
+.sect h2 i{width:12px;height:12px;border-radius:4px;background:var(--c);align-self:center;flex:none}
+.sect h2{white-space:nowrap;min-width:0}
+.sect.small h2 span{display:none}
+.sect h2 span{font-size:12px;font-weight:500;color:var(--gris)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:9px}
+.item{position:relative;background:#fff;border:1px solid var(--trait);border-radius:12px;padding:11px 12px 10px 16px;text-align:left;cursor:pointer;min-height:66px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:border-color .12s,transform .06s}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.item:hover{border-color:var(--c)}
+.item:active{transform:scale(.975)}
+.item .n{font-size:13px;font-weight:600;line-height:1.28;overflow-wrap:break-word}
+.item.sel .n{padding-right:24px}
+.item .p{font-size:21px;font-weight:800;letter-spacing:-.01em;color:var(--c);margin-top:4px}
+.item .p small{font-size:15px;font-weight:700;margin-left:2px}
+.item .q{position:absolute;top:10px;right:10px;min-width:24px;height:24px;border-radius:12px;background:var(--c);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 6px}
+.item.sel{background:var(--soft)}
+.sect.small .item{min-height:0;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px 7px 15px}
+.sect.small .grid{gap:6px}
+.sect.small .item .n{font-size:13.5px;padding-right:0}
+.sect.small .item .n{padding-right:0}
+.sect.small .item .p{margin-top:0;font-size:16px;white-space:nowrap}
+.sect.small .item .q{position:static;order:3;min-width:20px;height:20px;font-size:11px}
+.item.hit{box-shadow:0 0 0 3px var(--c)}
+.noresult{color:var(--gris);padding:40px 4px;font-size:15px}
+
+/* ---------- Ticket papier ---------- */
+.counter{background:#dfe4ec;border-left:1px solid var(--trait);display:flex;flex-direction:column;padding:20px 22px 22px;min-height:0;gap:14px}
+.paper{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--papier);font-family:var(--mono);font-size:13px;color:#1f2633;position:relative;filter:drop-shadow(0 6px 14px rgba(14,27,51,.14));
+  --z:9px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(var(--z)*2) 100%,
+               conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(var(--z)*2) 100%;
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+  padding:22px 20px 24px}
+.paper .head{text-align:center;padding-bottom:12px;border-bottom:1px dashed #b9c0cc}
+.paper .head b{display:block;font-family:var(--ui);font-weight:800;letter-spacing:.32em;font-size:18px}
+.paper .head div{color:#6c7484;font-size:12px;margin-top:4px}
+.lines{flex:1;overflow:auto;padding:6px 0;min-height:60px}
+.line{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 2px;border-bottom:1px dotted #d3d8e0}
+.line .lname{display:flex;gap:8px;align-items:baseline}
+.line .lname i{width:7px;height:7px;border-radius:2px;background:var(--c);flex:none;transform:translateY(-1px)}
+.line .lt{font-weight:600;text-align:right}
+.line .ld{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:#6c7484;font-size:12px;padding-left:15px}
+.qty{display:flex;align-items:center;gap:2px;font-family:var(--ui)}
+.qty button{width:26px;height:26px;border:1px solid var(--trait);background:#f4f6f9;border-radius:7px;font-size:15px;line-height:1;cursor:pointer;color:var(--texte)}
+.qty button:hover{background:#e7ebf1}
+.qty b{min-width:24px;text-align:center;font-family:var(--mono);color:#1f2633}
+.empty{margin:auto;text-align:center;color:#8a92a1;padding:30px 10px;line-height:1.6}
+.empty svg{width:34px;color:#c1c7d1;display:block;margin:0 auto 8px}
+.sums{border-top:1px dashed #b9c0cc;padding-top:10px}
+.sums .r{display:flex;justify-content:space-between;padding:3px 0;color:#5a6272}
+.sums .r.rem{color:var(--remise);font-weight:600}
+.sums .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid #1f2633;margin-top:8px;padding-top:10px}
+.sums .tot span{font-family:var(--ui);font-weight:700;font-size:14px}
+.sums .tot strong{font-family:var(--ui);font-size:36px;font-weight:800;letter-spacing:-.02em}
+
+.remises{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.remises button{border:1px solid #c9d0db;background:#fff;border-radius:9px;padding:9px 0;font-size:13px;font-weight:700;cursor:pointer;color:#3b4459}
+.remises button:hover{border-color:var(--remise)}
+.remises button.on{background:var(--remise);border-color:var(--remise);color:#fff}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn svg{width:20px;height:20px}
+.btn.big{padding:17px 10px;font-size:17px;flex-direction:column;gap:4px}
+.btn.big small{font-size:11px;font-weight:600;opacity:.7}
+.btn.carte{background:var(--carte);color:#fff}
+.btn.carte:hover{background:#1c3790}
+.btn.especes{background:var(--especes);color:#fff}
+.btn.especes:hover{background:#186640}
+.btn.ok{background:var(--especes);color:#fff}
+.btn.dark{background:var(--encre);color:#fff}
+.btn.light{background:#fff;color:var(--texte);border:1px solid var(--trait)}
+.btn.light:hover{background:#f4f6f9}
+.btn.danger{background:#fff;color:var(--danger);border:1px solid #e6c3bf}
+.btn:disabled{opacity:.35;cursor:default}
+.client{width:100%;border:0;border-bottom:1px dashed #b9c0cc;font-family:var(--mono);font-size:13px;color:#1f2633;padding:9px 2px 8px;background:transparent;outline:none}
+.client::placeholder{color:#9aa2b0}
+.client:focus{border-bottom:1px solid var(--carte)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tbtn{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #c9d0db;background:#fff;border-radius:10px;padding:10px 8px;font-size:13.5px;font-weight:700;color:#3b4459;cursor:pointer}
+.tbtn svg{width:17px;height:17px}
+.tbtn:hover{border-color:#8a94a8}
+.mixb{width:100%;padding:9px 8px}
+.tbtn.del{color:var(--danger);border-color:#e6c3bf}
+.tbtn.del:hover{background:#fdf3f2;border-color:var(--danger)}
+.tbtn:disabled{opacity:.4;cursor:default;background:#fff}
+.warnbar{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--danger);color:#fff;font-weight:700;font-size:14px;padding:10px 16px;text-align:center}
+.warnbar button{margin-left:10px;background:#fff;color:var(--danger);border:0;border-radius:6px;padding:4px 10px;font-weight:800;cursor:pointer}
+body.warned .app{padding-top:40px}
+.steps{margin:0 0 18px;padding-left:20px;line-height:1.6}
+.tag.mx{background:#f1ebfa;color:#6b3fa0}
+#ovMix label{display:block;margin-top:2px}
+#ovMix input[type=number]{font-size:24px;padding:9px 12px;margin:6px 0 10px}
+#ovMix .rendu{margin-bottom:12px;padding:10px 14px}
+#ovMix .rendu strong{font-size:24px}
+.cbamt{font-size:52px;font-weight:800;letter-spacing:-.02em;color:var(--carte);text-align:center;background:#eef2fb;border-radius:14px;padding:16px 10px;margin:4px 0 18px}
+.tools .clear{align-self:auto}
+.parked{display:flex;gap:6px;flex-wrap:wrap}
+.parked:empty{display:none}
+.parked button{display:flex;align-items:center;gap:8px;border:1px dashed #9aa6bb;background:#fff;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--texte)}
+.parked button:hover{border-style:solid;border-color:var(--encre)}
+.parked button b{font-weight:800}
+.parked .pz{font-size:11px;color:var(--gris);font-weight:600;align-self:center;margin-right:2px}
+.last{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--gris);background:#eef1f5;border-radius:10px;padding:8px 10px}
+.last[hidden]{display:none}
+.last b{color:var(--texte)}
+.last button{background:none;border:0;color:var(--danger);font-weight:700;font-size:12.5px;cursor:pointer;padding:2px 4px}
+.last button:hover{text-decoration:underline}
+.auto{height:4px;background:#e6ebf2;border-radius:2px;overflow:hidden;margin-top:12px}
+.auto div{height:100%;background:var(--carte);width:100%;transform-origin:left;animation:shrink 1.6s linear forwards}
+@keyframes shrink{to{transform:scaleX(0)}}
+.drawer{margin-top:14px;padding-top:14px;border-top:1px solid var(--trait-2);display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.drawer span{color:var(--gris)}
+.drawer strong{font-size:20px;font-weight:800;color:var(--especes)}
+.modal .field{margin-bottom:14px}
+.modal input[type=text]{width:100%;font:inherit;font-size:18px;font-weight:700;padding:11px 14px;border:2px solid var(--trait);border-radius:12px;margin-top:6px}
+.modal input[type=text]:focus{border-color:var(--encre);outline:none}
+.hint{font-size:12.5px;color:var(--gris);margin:-6px 0 16px;line-height:1.5}
+.clear{background:none;border:0;color:var(--gris);font-size:13px;font-weight:600;cursor:pointer;padding:4px;align-self:center}
+.clear:hover{color:var(--danger)}
+.clear:disabled{opacity:.4;cursor:default;color:var(--gris)}
+
+/* ---------- Fenêtres ---------- */
+.ov{position:fixed;inset:0;background:rgba(14,27,51,.55);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+.ov.on{display:flex}
+.modal{background:#fff;border-radius:18px;padding:26px;width:min(460px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 60px rgba(14,27,51,.3);animation:pop .16s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.modal{animation:none}}
+.modal h4{margin:0 0 4px;font-size:20px;font-weight:800}
+.modal .sub{color:var(--gris);margin:0 0 18px}
+.modal label{font-size:13px;font-weight:600;color:var(--gris)}
+.modal input[type=number]{width:100%;font:inherit;font-size:30px;font-weight:800;padding:12px 14px;border:2px solid var(--trait);border-radius:12px;margin:6px 0 12px}
+.modal input[type=number]:focus{border-color:var(--especes);outline:none}
+.bills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.bills button{border:1px solid var(--trait);background:#f6f8fa;border-radius:10px;padding:11px 0;font-size:15px;font-weight:700;cursor:pointer}
+.bills button:hover{border-color:var(--especes)}
+.rendu{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border-radius:12px;background:#eaf5ef;color:var(--especes);margin-bottom:18px}
+.rendu span{font-weight:700}
+.rendu strong{font-size:30px;font-weight:800}
+.rendu.bad{background:#fbecea;color:var(--danger)}
+.rendu.wait{background:var(--trait-2);color:var(--gris)}
+.mbtns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.modal.done{text-align:center;padding:30px 28px 26px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.done .ck{width:68px;height:68px;border-radius:50%;background:#eaf5ef;color:var(--especes);display:grid;place-items:center;margin:0 auto 14px}
+.done .ck svg{width:34px}
+.done h4{font-size:22px}
+.done .meta{color:var(--gris);margin:4px 0 18px}
+.done .back{background:#eaf5ef;border-radius:14px;padding:16px;margin-bottom:18px}
+.done .back div{font-weight:700;color:var(--especes)}
+.done .back strong{display:block;font-size:46px;font-weight:800;color:var(--especes);letter-spacing:-.02em}
+.done .btn{width:100%}
+.ptable{width:100%;border-collapse:collapse}
+.ptable td{padding:7px 0;border-bottom:1px solid var(--trait-2)}
+.ptable .ph td{padding-top:16px;font-weight:800;border:0}
+.ptable .ph i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:8px}
+.ptable input{width:90px;padding:7px 8px;border:1px solid var(--trait);border-radius:8px;font:inherit;font-weight:700;text-align:right}
+
+/* ---------- Bilan ---------- */
+#vStats{display:none;height:100vh;overflow:auto}
+#vStats.on{display:block}
+.st{padding:26px 30px 40px;max-width:1240px}
+.st header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.st h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em}
+.st header p{margin:4px 0 0;color:var(--gris)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{padding:10px 14px;font-size:14px}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:14px}
+.panel{background:#fff;border:1px solid var(--trait);border-radius:16px;padding:20px 22px}
+.panel h3{margin:0 0 14px;font-size:15px;font-weight:700}
+.ca .l{color:var(--gris);font-weight:600}
+.ca .v{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 18px;color:var(--encre)}
+.split{display:flex;height:14px;gap:2px;border-radius:7px;overflow:hidden;background:var(--trait-2)}
+.split div{height:100%}
+.legend{display:flex;gap:24px;margin-top:12px;flex-wrap:wrap}
+.legend div{display:flex;align-items:center;gap:8px;color:var(--gris)}
+.legend i{width:10px;height:10px;border-radius:3px}
+.legend b{color:var(--texte);margin-left:2px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#fff;border:1px solid var(--trait);border-radius:16px;padding:16px 18px}
+.kpi .l{color:var(--gris);font-weight:600;font-size:13px}
+.kpi .v{font-size:28px;font-weight:800;margin-top:6px;letter-spacing:-.01em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.hbar{display:grid;grid-template-columns:110px 1fr 90px;gap:12px;align-items:center;padding:7px 0}
+.hbar .t{font-weight:600}
+.hbar .track{height:22px;background:var(--trait-2);border-radius:4px;overflow:hidden}
+.hbar .fill{height:100%;background:var(--c);border-radius:0 4px 4px 0;min-width:2px}
+.hbar .v{text-align:right;font-weight:700}
+.hbar .v small{display:block;color:var(--gris);font-weight:500;font-size:12px}
+.hours{position:relative;display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:10px;border-bottom:1px solid var(--trait)}
+.hours .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:default;position:relative}
+.hours .b{width:100%;max-width:38px;background:var(--encre-3);border-radius:4px 4px 0 0;min-height:2px}
+.hours .col:hover .b{background:var(--homme)}
+.hlabels{display:flex;gap:6px;margin-top:6px}
+.hlabels span{flex:1;text-align:center;font-size:12px;color:var(--gris)}
+.tip{position:fixed;pointer-events:none;background:var(--encre);color:#fff;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:600;display:none;z-index:40;white-space:nowrap}
+.muted{color:var(--gris);padding:18px 0}
+table.t{width:100%;border-collapse:collapse}
+table.t th,table.t td{padding:9px 6px;border-bottom:1px solid var(--trait-2);text-align:left;vertical-align:top}
+table.t th{color:var(--gris);font-weight:600;font-size:12px}
+table.t .r{text-align:right}
+table.t td i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:8px}
+table.t .det{color:var(--gris);font-size:12px;margin-top:2px}
+tr.cancel td{color:var(--gris-2)}
+tr.cancel td.tt{text-decoration:line-through}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700}
+.tag.cb{background:#e8edfa;color:var(--carte)}
+.tag.es{background:#e6f3ec;color:var(--especes)}
+.tag.an{background:var(--trait-2);color:var(--gris)}
+.linkbtn{background:none;border:0;color:var(--danger);cursor:pointer;font-size:12px;font-weight:700;padding:2px}
+.linkbtn:hover{text-decoration:underline}
+.scroll{max-height:420px;overflow:auto}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,10px);background:var(--encre);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;transition:.18s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1180px){
+  .app{grid-template-columns:76px 1fr}
+  .brand .w{font-size:18px;letter-spacing:.1em}.brand .s,.session,.nav button span{display:none}
+  .nav button{justify-content:center}
+  #vCaisse{grid-template-columns:1fr 360px}
+  .catalog{--cols:4}
+  .hero,.cols{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100vh}
+  .rail{flex-direction:row;align-items:center;padding:10px 14px}
+  .brand{border:0;padding:0}.nav{flex-direction:row;margin:0 0 0 auto}
+  #vCaisse{grid-template-columns:1fr;height:auto}
+  .bar{flex-wrap:wrap;padding:14px}.search{max-width:none;flex-basis:100%}
+  .seg{overflow:auto;max-width:100%}
+  .catalog{padding:0 14px 14px;overflow:visible;--cols:2}
+  .counter{position:sticky;bottom:0;z-index:5;padding:12px;box-shadow:0 -8px 24px rgba(14,27,51,.2)}
+  .paper{padding:14px 14px 16px}.paper .head{display:none}
+  .lines{max-height:22vh}
+  .sums .tot strong{font-size:28px}
+  .btn.big{padding:12px 8px}
+  .st{padding:16px}
+  .kpis{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Navigation">
+    <div class="brand"><div class="w">IZAC</div><div class="s" id="brandSub">Caisse braderie</div></div>
+    <div class="sync" id="sync"><i></i><span id="syncTxt">Connexion…</span></div>
+    <div class="nav">
+      <button id="tCaisse" class="on" onclick="show('caisse')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 15h3"/></svg><span>Caisse</span></button>
+      <button id="tStats" onclick="show('stats')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Bilan</span></button>
+    </div>
+    <div class="session">
+      <div class="clock" id="clock">--:--</div>
+      <div class="day" id="day"></div>
+      <dl>
+        <dt>Encaissé</dt><dd id="sCa">0 €</dd>
+        <dt>Tickets</dt><dd id="sNb">0</dd>
+        <dt>Articles</dt><dd id="sArt">0</dd>
+      </dl>
+    </div>
+  </nav>
+
+  <!-- ===== CAISSE ===== -->
+  <main id="vCaisse" class="view on">
+    <section class="shop">
+      <div class="bar">
+        <div class="seg" id="filters"></div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Rechercher un article" autocomplete="off" aria-label="Rechercher un article, puis Entrée pour l'ajouter">
+        </label>
+      </div>
+      <div class="catalog" id="catalog"></div>
+    </section>
+
+    <aside class="counter">
+      <div class="parked" id="parked"></div>
+      <div class="paper">
+        <div class="head"><b>IZAC</b><div id="tkMeta"></div></div>
+        <input id="client" class="client" type="text" maxlength="60" autocomplete="off" placeholder="Nom du client (facultatif)" aria-label="Nom et prénom du client, facultatif">
+        <div class="lines" id="lines"></div>
+        <div class="sums">
+          <div class="r"><span id="nbArt">0 article</span><span id="sub">0 €</span></div>
+          <div class="r rem" id="remRow" hidden><span id="remLbl">Remise</span><span id="remVal"></span></div>
+          <div class="tot"><span>Total à payer</span><strong id="total">0 €</strong></div>
+        </div>
+      </div>
+      <div class="remises" id="remises" aria-label="Remise">
+        <button data-r="0" class="on">0 %</button>
+        <button data-r="10">−10 %</button>
+        <button data-r="20">−20 %</button>
+        <button data-r="50">−50 %</button>
+        <button data-r="custom">En €</button>
+      </div>
+      <div class="pay">
+        <button class="btn big carte" id="bCB" onclick="openCB()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>Carte</button>
+        <button class="btn big especes" id="bESP" onclick="openCash()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>Espèces</button>
+      </div>
+      <button class="tbtn mixb" id="bMix" onclick="openMix()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="5" width="12" height="9" rx="2"/><rect x="9.5" y="10" width="12" height="9" rx="2"/></svg>Paiement mixte : carte + espèces</button>
+      <div class="tools">
+        <button class="tbtn" id="bPark" onclick="park()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Mettre en attente</button>
+        <button class="tbtn del" id="bClear" onclick="clearCart()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Vider le ticket</button>
+      </div>
+      <div class="last" id="last" hidden><span id="lastTxt"></span><button id="bUndo" onclick="undoLast()">Annuler</button></div>
+    </aside>
+  </main>
+
+  <!-- ===== BILAN ===== -->
+  <section id="vStats" class="view">
+    <div class="st">
+      <header>
+        <div><h1 id="stTitle">Bilan de la braderie</h1><p id="stDate"></p>
+          <div class="stsel"><select id="stDay" aria-label="Journée" onchange="renderStats()"></select><select id="stCaisse" aria-label="Caisse" onchange="renderStats()"></select></div></div>
+        <div class="acts">
+          <button class="btn dark" onclick="exportCSV()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Exporter les ventes (CSV)</button>
+          <button class="btn light" onclick="copyCSV()">Copier les ventes (Excel)</button>
+          <button class="btn light" onclick="openSetup(true)">Réglages de la caisse</button>
+          <button class="btn light" onclick="openPrices()">Modifier les prix</button>
+          <button class="btn danger" onclick="resetDay()">Clôturer cette caisse</button>
+        </div>
+      </header>
+
+      <div class="hero">
+        <div class="panel ca">
+          <div class="l">Chiffre d'affaires</div>
+          <div class="v kpiCa" id="kCa">0 €</div>
+          <div class="split" id="split"></div>
+          <div class="legend">
+            <div><i style="background:var(--carte)"></i>Carte <b id="kCb">0 €</b></div>
+            <div><i style="background:var(--especes)"></i>Espèces <b id="kEs">0 €</b></div>
+          </div>
+          <div class="drawer"><span id="drawerTxt">Espèces attendues dans le tiroir</span><strong id="kDrawer">0 €</strong></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="l">Tickets</div><div class="v" id="kNb">0</div></div>
+          <div class="kpi"><div class="l">Articles vendus</div><div class="v" id="kArt">0</div></div>
+          <div class="kpi"><div class="l">Panier moyen</div><div class="v" id="kPm">—</div></div>
+          <div class="kpi"><div class="l">Remises accordées</div><div class="v" id="kRem">0 €</div></div>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div class="panel"><h3>Ventes par catégorie</h3><div id="byCat"></div></div>
+        <div class="panel"><h3>Encaissé par heure</h3><div id="byHour"></div></div>
+      </div>
+      <div class="cols">
+        <div class="panel"><h3>Ventes par article</h3><div class="scroll"><table class="t" id="tArt"></table></div></div>
+        <div class="panel"><h3>Tickets</h3><div class="scroll"><table class="t" id="tHist"></table></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Espèces -->
+<div class="ov" id="ovCash" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h4>Paiement en espèces</h4>
+    <p class="sub">À encaisser : <b id="cashDue"></b></p>
+    <label for="cashIn">Montant reçu du client</label>
+    <input id="cashIn" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+    <div class="bills" id="quick"></div>
+    <div class="rendu wait" id="rendu"><span>Monnaie à rendre</span><strong>—</strong></div>
+    <div class="mbtns">
+      <button class="btn light" onclick="closeOv('ovCash')">Annuler</button>
+      <button class="btn ok" id="cashOk" onclick="confirmCash()">Valider la vente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Alerte sauvegarde -->
+<div class="warnbar" id="warnBar" hidden>Ventes NON sauvegardées : la caisse est ouverte dans un aperçu ou un navigateur qui bloque l'enregistrement. <button onclick="showWarn(true,true)">Que faire ?</button></div>
+<div class="ov" id="ovWarn" role="alertdialog" aria-modal="true">
+  <div class="modal" style="border-top:8px solid var(--danger)">
+    <h4 style="color:var(--danger)">Attention : les ventes ne seront pas enregistrées</h4>
+    <p class="sub" id="warnWhy"></p>
+    <ol class="steps">
+      <li>Fermez cet aperçu.</li>
+      <li>Téléchargez le fichier <b>caisse-braderie.html</b> (dans Teams : « … » puis « Télécharger »).</li>
+      <li>Glissez-le sur le <b>Bureau</b>, puis clic droit, « Ouvrir avec », <b>Google Chrome</b>.</li>
+      <li>Vérifiez que l'adresse commence par <b>file:///</b>.</li>
+    </ol>
+    <div class="mbtns" style="grid-template-columns:1fr">
+      <button class="btn light" style="font-size:13px;color:var(--gris)" onclick="closeOv('ovWarn')">Continuer quand même (ventes perdues à la fermeture)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Paiement mixte -->
+<div class="ov" id="ovMix" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h4>Paiement mixte</h4>
+    <p class="sub">Total à payer : <b id="mixDue"></b>. Passez d'abord la part carte sur le TPE.</p>
+    <label for="mixCB">Montant payé par carte</label>
+    <input id="mixCB" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+    <div class="rendu wait" id="mixRest"><span>Reste à payer en espèces</span><strong>—</strong></div>
+    <label for="mixCash">Espèces reçues du client</label>
+    <input id="mixCash" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Laisser vide si compte juste">
+    <div class="bills" id="mixQuick"></div>
+    <div class="rendu wait" id="mixRendu"><span>Monnaie à rendre</span><strong>—</strong></div>
+    <div class="mbtns">
+      <button class="btn light" onclick="closeOv('ovMix')">Annuler</button>
+      <button class="btn ok" id="mixOk" onclick="confirmMix()">Paiement accepté, valider</button>
+    </div>
+  </div>
+</div>
+
+<!-- Secours copie -->
+<div class="ov" id="ovCopy" role="dialog" aria-modal="true">
+  <div class="modal" style="width:min(640px,100%)">
+    <h4>Copier les ventes</h4>
+    <p class="sub">Le texte ci-dessous est sélectionné : appuyez sur Cmd + C, puis collez dans Excel avec Cmd + V.</p>
+    <textarea id="copyTxt" readonly style="width:100%;height:220px;font-family:var(--mono);font-size:11px;border:1px solid var(--trait);border-radius:10px;padding:10px"></textarea>
+    <div style="margin-top:14px;text-align:right"><button class="btn dark" onclick="closeOv('ovCopy')">Fermer</button></div>
+  </div>
+</div>
+
+<!-- Carte -->
+<div class="ov" id="ovCB" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h4>Paiement par carte</h4>
+    <p class="sub">Faites payer le client sur le TPE, puis validez une fois le paiement accepté.</p>
+    <div class="cbamt" id="cbDue"></div>
+    <div class="mbtns">
+      <button class="btn light" onclick="closeOv('ovCB')">Annuler</button>
+      <button class="btn carte" id="cbOk" onclick="confirmCB()">Paiement accepté, valider</button>
+    </div>
+  </div>
+</div>
+
+<!-- Remise en euros -->
+<div class="ov" id="ovRem" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h4>Remise en euros</h4>
+    <p class="sub">Montant déduit du total du ticket.</p>
+    <input id="remIn" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0">
+    <div class="mbtns">
+      <button class="btn light" onclick="closeOv('ovRem')">Annuler</button>
+      <button class="btn ok" onclick="applyRemEur()">Appliquer la remise</button>
+    </div>
+  </div>
+</div>
+
+<!-- Vente enregistrée -->
+<div class="ov" id="ovDone" role="dialog" aria-modal="true">
+  <div class="modal done">
+    <div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+    <h4>Vente enregistrée</h4>
+    <div class="meta" id="doneMeta"></div>
+    <div class="back" id="doneBack"><div>Monnaie à rendre</div><strong id="doneRendu"></strong></div>
+    <button class="btn dark" id="doneOk" onclick="closeOv('ovDone')">Vente suivante</button>
+    <div class="auto" id="doneAuto" hidden><div></div></div>
+  </div>
+</div>
+
+<!-- Ouverture de caisse -->
+<div class="ov" id="ovSetup" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h4 id="setupTitle">Ouvrir la caisse</h4>
+    <p class="sub">À faire une fois en début de journée, sur chaque Mac.</p>
+    <div class="field"><label for="cfgName">Nom de cette caisse</label>
+      <input id="cfgName" type="text" maxlength="24" placeholder="Caisse 1"></div>
+    <p class="hint">Avec deux Mac, nommez-les Caisse 1 et Caisse 2 : le nom apparaît sur les tickets et dans l'export.</p>
+    <div class="field"><label for="cfgFond">Fond de caisse en espèces</label>
+      <input id="cfgFond" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0"></div>
+    <p class="hint">La monnaie mise dans le tiroir avant la première vente. Le bilan en déduit ce que le tiroir doit contenir.</p>
+    <div class="field" id="codeField"><label for="cfgCode">Code braderie</label>
+      <input id="cfgCode" type="text" maxlength="40" autocomplete="off" placeholder="Code donné par le responsable"></div>
+    <p class="hint" id="codeHint">Le même code sur toutes les caisses : il relie les caisses au même bilan en ligne. À saisir une seule fois par ordinateur.</p>
+    <button class="btn ok" style="width:100%" id="setupOk" onclick="saveSetup()">Ouvrir la caisse</button>
+  </div>
+</div>
+
+<!-- Prix -->
+<div class="ov" id="ovPrix" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h4>Modifier les prix</h4>
+    <p class="sub">Les nouveaux prix s'appliquent aux prochaines ventes.</p>
+    <table class="ptable" id="tPrix"></table>
+    <div class="mbtns" style="margin-top:18px">
+      <button class="btn danger" onclick="resetPrices()">Prix d'origine</button>
+      <button class="btn ok" onclick="savePrices()">Enregistrer les prix</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation -->
+<div class="ov" id="ovConf" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h4 id="confMsg"></h4>
+    <p class="sub" id="confSub"></p>
+    <div class="mbtns">
+      <button class="btn light" onclick="closeOv('ovConf')">Retour</button>
+      <button class="btn dark" id="confYes">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== Connexion en ligne (Firebase) =====
+   Collez ci-dessous le bloc firebaseConfig de votre projet (Paramètres du projet > Vos applications).
+   Laissez null pour une caisse 100 % locale. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDCTJvASwKs8JSc2rr1BHnpHcmeHn6-zSc",
+  authDomain: "braderie-407f0.firebaseapp.com",
+  projectId: "braderie-407f0",
+  storageBucket: "braderie-407f0.firebasestorage.app",
+  messagingSenderId: "377147171686",
+  appId: "1:377147171686:web:ebc31062f02633de699ea7"
+};
+const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/10.14.1/firebase-";
+
+/* ===== Grille tarifaire (grille_tarifaire_corrigee.xlsx) ===== */
+const GRILLE = [
+  {cat:"VÊTEMENTS HOMMES", label:"Homme", c:"#2f5bd3", soft:"#eef2fd", items:[
+    ["Costumes",100],["Costumes 3 pièces",120],["Gilets de costume",20],["Vestes",40],["Manteaux (doudounes et parkas)",70],["Doudounes sans manches",30],
+    ["Blousons",50],["Pantalons et jeans",25],["Shorts et bermudas",15],["Chemises",20],
+    ["Surchemises",25],["Pulls",25],["Pulls cachemire",65],["T-shirts et polos",15]
+  ]},
+  {cat:"ACCESSOIRES", label:"Accessoires", c:"#b5672c", soft:"#fbf2ea", items:[
+    ["Sacs",30],["Pochettes et sacoches",15],["Porte-cartes",10],["Ceintures",15],
+    ["Cravates et nœuds papillon",10],["Écharpes",10],["Bonnets et casquettes",10],["Gants",15],
+    ["Boutons de manchette et bretelles",8],["Pochettes de costumes",5],["Chaussures",50],["Souliers cuir",60],["Box caleçons par 3",15],["Chaussettes",5],["Socquettes",3]
+  ]},
+  {cat:"CUIRS", label:"Cuir", c:"#a3283f", soft:"#fbedf0", items:[
+    ["Cuirs",150],["Cuirs 100 % chèvre taille XXL",100]
+  ]},
+  {cat:"VÊTEMENTS ENFANTS", label:"Enfant", c:"#0b8f80", soft:"#e8f5f3", items:[
+    ["T-shirts, polos, chemises et pulls",5],["Vestes et blousons",20],["Pantalons",10]
+  ]},
+  {cat:"POCHETTES CADEAUX", label:"Cadeaux", short:"Cadeaux", c:"#5c6b80", soft:"#eef1f5", small:true, items:[
+    ["Pochette cadeau petite",0.5,"Petite"],["Pochette cadeau grande",1,"Grande"]
+  ]}
+];
+
+/* ===== Stockage ===== */
+let storageOK=true;
+const KEY_SALES="izac_braderie_ventes", KEY_PRICES="izac_braderie_prix", KEY_CFG="izac_braderie_caisse", KEY_PARK="izac_braderie_attente";
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(localStorage.getItem(k)!==JSON.stringify(v))throw new Error("relecture")}catch(e){storageOK=false;showWarn(true)}}
+};
+let prices=store.get(KEY_PRICES,{});
+let sales=store.get(KEY_SALES,[]);
+let cfg=store.get(KEY_CFG,{name:"Caisse 1",fond:0,opened:false});
+let parkedList=store.get(KEY_PARK,[]);
+const KEY_ARCH="izac_braderie_archives";
+/* relit toujours le stockage avant d'écrire : deux fenêtres ouvertes ne s'écrasent plus */
+function sync(){sales=store.get(KEY_SALES,[]);parkedList=store.get(KEY_PARK,[]);const c=store.get(KEY_CFG,null);if(c)cfg=c}
+let cart={}, order=[];
+let remise={type:"pct",val:0};
+let filter="all", query="", doneAt=0;
+
+const idOf=(cat,name)=>cat+"|"+name;
+const catOf=id=>id.split("|")[0];
+const nameOf=id=>id.split("|")[1];
+const grp=cat=>GRILLE.find(g=>g.cat===cat)||{c:"#999",soft:"#f3f3f3",label:cat};
+const base=id=>{const g=grp(catOf(id));const it=(g.items||[]).find(i=>i[0]===nameOf(id));return it?it[1]:0};
+const price=id=>prices[id]!=null?prices[id]:base(id);
+const r2=v=>Math.round(v*100)/100;
+const eur=v=>{v=r2(v);return v.toLocaleString("fr-FR",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+" €"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+
+/* ===== Catalogue ===== */
+function renderFilters(){
+  const f=[{k:"all",l:"Tout",c:"#0e1b33"},...GRILLE.map(g=>({k:g.cat,l:g.short||g.label,c:g.c}))];
+  document.getElementById("filters").innerHTML=f.map(x=>`<button data-f="${esc(x.k)}" class="${filter===x.k?"on":""}" style="--c:${x.c}">${x.k!=="all"?"<i></i>":""}${x.l}</button>`).join("");
+}
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;renderFilters();renderCatalog()});
+function visibleItems(){
+  const q=norm(query.trim());const out=[];
+  GRILLE.forEach(g=>{if(filter!=="all"&&filter!==g.cat)return;
+    const its=g.items.filter(([n])=>!q||norm(n).includes(q)||norm(g.label).includes(q)).slice().sort((x,y)=>x[0].localeCompare(y[0],"fr",{sensitivity:"base"}));
+    if(its.length)out.push({g,its})});
+  return out;
+}
+function renderCatalog(){
+  const el=document.getElementById("catalog");const groups=visibleItems();
+  if(!groups.length){el.innerHTML=`<div class="noresult">Aucun article ne correspond à « ${esc(query)} ».</div>`;return}
+  const first=query.trim()?idOf(groups[0].g.cat,groups[0].its[0][0]):null;
+  el.innerHTML=groups.map(({g,its})=>`
+    <div class="sect${g.small?" small":""}" style="--c:${g.c};--soft:${g.soft};--n:${its.length}">
+      <h2><i></i>${g.label}<span>${its.length} article${its.length>1?"s":""}</span></h2>
+      <div class="grid">${its.map(([n,,sh])=>{const id=idOf(g.cat,n);const q=cart[id]||0;const p=price(id);
+        const [e,c]=r2(p).toFixed(2).split(".");
+        return `<button class="item${q?" sel":""}${id===first?" hit":""}" data-id="${esc(id)}">
+          ${q?`<span class="q">${q}</span>`:""}<span class="n">${esc(sh||n)}</span>
+          <span class="p">${e}${c!=="00"?","+c:""}<small>€</small></span></button>`}).join("")}</div>
+    </div>`).join("");
+}
+document.getElementById("catalog").addEventListener("click",e=>{const b=e.target.closest(".item");if(b)add(b.dataset.id)});
+const qIn=document.getElementById("q");
+qIn.addEventListener("input",()=>{query=qIn.value;renderCatalog()});
+qIn.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){const g=visibleItems();if(query.trim()&&g.length){add(idOf(g[0].g.cat,g[0].its[0][0]));qIn.value="";query="";renderCatalog()}}
+  if(e.key==="Escape"){qIn.value="";query="";renderCatalog();qIn.blur()}
+});
+
+/* ===== Ticket ===== */
+function add(id){if(!cart[id])order.push(id);cart[id]=(cart[id]||0)+1;refresh()}
+function dec(id){cart[id]--;if(cart[id]<=0){delete cart[id];order=order.filter(x=>x!==id)}refresh()}
+const subtotal=()=>r2(order.reduce((s,id)=>s+price(id)*cart[id],0));
+const remiseEur=()=>{const st=subtotal();return remise.type==="pct"?r2(st*remise.val/100):r2(Math.min(remise.val,st))};
+const total=()=>Math.max(0,r2(subtotal()-remiseEur()));
+const nbArticles=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const nextNo=()=>String(sales.length+1).padStart(3,"0");
+
+function refresh(){
+  renderCatalog();
+  const L=document.getElementById("lines");
+  L.innerHTML=order.length?order.map(id=>{const q=cart[id],p=price(id);
+    return `<div class="line" style="--c:${grp(catOf(id)).c}">
+      <div class="lname"><i></i><span>${esc(nameOf(id))}</span></div><div class="lt">${eur(p*q)}</div>
+      <div class="ld"><span>${eur(p)} l'unité</span>
+        <span class="qty"><button aria-label="Retirer un" data-dec="${esc(id)}">−</button><b>${q}</b><button aria-label="Ajouter un" data-add="${esc(id)}">+</button></span></div>
+    </div>`}).join(""):`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Le ticket est vide.<br>Cliquez sur un article pour l'ajouter.</div>`;
+  L.scrollTop=L.scrollHeight;
+  const n=nbArticles();
+  document.getElementById("nbArt").textContent=n+" article"+(n>1?"s":"");
+  document.getElementById("sub").textContent=eur(subtotal());
+  const r=remiseEur();
+  document.getElementById("remRow").hidden=!r;
+  document.getElementById("remLbl").textContent="Remise"+(remise.type==="pct"?` ${remise.val} %`:"");
+  document.getElementById("remVal").textContent="− "+eur(r);
+  document.getElementById("total").textContent=eur(total());
+  ["bCB","bESP","bClear","bMix"].forEach(b=>document.getElementById(b).disabled=!n);
+  document.getElementById("tkMeta").textContent=cfg.name+" · ticket n° "+nextNo();
+  document.getElementById("bPark").disabled=!n;
+  renderParked();renderLast();
+}
+document.getElementById("lines").addEventListener("click",e=>{const a=e.target.closest("[data-add]"),d=e.target.closest("[data-dec]");if(a)add(a.dataset.add);if(d)dec(d.dataset.dec)});
+const clientIn=()=>document.getElementById("client");
+const clientVal=()=>clientIn().value.trim().replace(/\s+/g," ");
+function clearCart(){cart={};order=[];clientIn().value="";setRemise("pct",0);refresh()}
+
+document.getElementById("remises").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.r==="custom"){const i=document.getElementById("remIn");i.value="";openOv("ovRem");setTimeout(()=>i.focus(),30);return}
+  setRemise("pct",+b.dataset.r);refresh();
+});
+function setRemise(type,val){remise={type,val};
+  document.querySelectorAll("#remises button").forEach(b=>b.classList.toggle("on",type==="pct"?b.dataset.r==String(val):b.dataset.r==="custom"))}
+function applyRemEur(){const v=parseFloat(document.getElementById("remIn").value)||0;setRemise(v?"eur":"pct",v);closeOv("ovRem");refresh()}
+document.getElementById("remIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();applyRemEur()}});
+
+/* ===== Paiement ===== */
+function pay(mode,recu,split){
+  sync();
+  if(!nbArticles())return;
+  const t=total(),no=nextNo();
+  const sid=Date.now();
+  sales.push({id:sid,uid:mkUid(sid),caisse:cfg.name,no:sales.length+1,date:new Date().toISOString(),mode,
+    lignes:order.map(id=>({cat:catOf(id),article:nameOf(id),pu:price(id),qte:cart[id]})),
+    sousTotal:subtotal(),remise:remiseEur(),total:t,recu:recu??null,annule:false,client:clientVal(),
+    cb:mode==="CB"?t:mode==="Mixte"?split.cb:0,esp:mode==="Espèces"?t:mode==="Mixte"?split.esp:0});
+  store.set(KEY_SALES,sales);
+  const sale=sales[sales.length-1];
+  cloudPut(sale);
+  const rendu=recu!=null?r2(recu-(mode==="Mixte"?split.esp:t)):null;
+  document.getElementById("doneMeta").textContent=`Ticket n° ${no} · ${modeLbl(sale)} · ${eur(t)}`;
+  document.getElementById("doneBack").hidden=!(rendu>0);
+  document.getElementById("doneRendu").textContent=rendu>0?eur(rendu):"";
+  clearCart();updateSession();
+  if(!storageOK){showWarn(true,true);return}
+  if(!(rendu>0)){toast(`Vente n° ${no} enregistrée : ${eur(t)}, ${modeLbl(sale)}`);return}
+  document.getElementById("doneAuto").hidden=true;
+  doneAt=Date.now();openOv("ovDone");setTimeout(()=>document.getElementById("doneOk").focus(),30);
+}
+function openCB(){
+  if(!nbArticles())return;
+  document.getElementById("cbDue").textContent=eur(total());
+  cbAt=Date.now();openOv("ovCB");setTimeout(()=>document.getElementById("cbOk").focus(),30);
+}
+function confirmCB(){if(!document.getElementById("ovCB").classList.contains("on"))return;closeOv("ovCB");pay("CB")}
+let cbAt=0;
+/* parts carte / espèces d'une vente (compatible anciennes ventes) */
+const partCB=s=>s.cb!=null?s.cb:(s.mode==="CB"?s.total:0);
+const partES=s=>s.esp!=null?s.esp:(s.mode==="Espèces"?s.total:0);
+const modeLbl=s=>s.mode==="Mixte"?`carte ${eur(partCB(s))} + espèces ${eur(partES(s))}`:s.mode==="CB"?"carte":"espèces";
+/* ===== Paiement mixte ===== */
+let mixAt=0;
+function openMix(){
+  if(!nbArticles())return;
+  document.getElementById("mixDue").textContent=eur(total());
+  document.getElementById("mixCB").value="";document.getElementById("mixCash").value="";
+  calcMix();mixAt=Date.now();openOv("ovMix");setTimeout(()=>document.getElementById("mixCB").focus(),30);
+}
+function mixParts(){const t=total(),cb=r2(parseFloat(document.getElementById("mixCB").value)||0);return {t,cb,esp:r2(t-cb)}}
+function calcMix(){
+  const {t,cb,esp}=mixParts(),rest=document.getElementById("mixRest"),ren=document.getElementById("mixRendu"),ok=document.getElementById("mixOk");
+  const v=parseFloat(document.getElementById("mixCash").value);
+  rest.className="rendu";ren.className="rendu";
+  if(!(cb>0)||cb>=t){rest.classList.add(cb>=t&&cb>0?"bad":"wait");rest.innerHTML=cb>=t&&cb>0?"<span>La part carte doit être inférieure au total</span><strong>—</strong>":"<span>Reste à payer en espèces</span><strong>—</strong>";
+    ren.classList.add("wait");ren.innerHTML="<span>Monnaie à rendre</span><strong>—</strong>";document.getElementById("mixQuick").innerHTML="";ok.disabled=true;return}
+  rest.innerHTML=`<span>Reste à payer en espèces</span><strong>${eur(esp)}</strong>`;
+  const opts=[...new Set([esp,Math.ceil(esp/5)*5,Math.ceil(esp/10)*10,Math.ceil(esp/20)*20,Math.ceil(esp/50)*50])].filter(x=>x>=esp).slice(0,4);
+  document.getElementById("mixQuick").innerHTML=opts.map(x=>`<button onclick="document.getElementById('mixCash').value=${x};calcMix()">${eur(x)}</button>`).join("");
+  if(isNaN(v)){ren.classList.add("wait");ren.innerHTML="<span>Monnaie à rendre</span><strong>0 €</strong>";ok.disabled=false;return}
+  const r=r2(v-esp);
+  if(r<0){ren.classList.add("bad");ren.innerHTML=`<span>Il manque</span><strong>${eur(-r)}</strong>`;ok.disabled=true}
+  else{ren.innerHTML=`<span>Monnaie à rendre</span><strong>${eur(r)}</strong>`;ok.disabled=false}
+}
+function confirmMix(){
+  if(!document.getElementById("ovMix").classList.contains("on")||document.getElementById("mixOk").disabled)return;
+  const {cb,esp}=mixParts(),v=parseFloat(document.getElementById("mixCash").value);
+  closeOv("ovMix");pay("Mixte",isNaN(v)?null:v,{cb,esp});
+}
+["mixCB","mixCash"].forEach(id=>{const i=document.getElementById(id);i.addEventListener("input",calcMix);
+  i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();if(id==="mixCB"&&!document.getElementById("mixOk").disabled&&!document.getElementById("mixCash").value){document.getElementById("mixCash").focus()}else confirmMix()}})});
+/* ===== Alerte sauvegarde ===== */
+function checkStorage(){try{const k="izac_braderie_test";localStorage.setItem(k,"1");const ok=localStorage.getItem(k)==="1";localStorage.removeItem(k);return ok}catch(e){return false}}
+let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+function showWarn(on,modal){
+  document.getElementById("warnBar").hidden=!on;document.body.classList.toggle("warned",!!on);
+  document.getElementById("warnWhy").textContent=framed?"La caisse est ouverte dans un aperçu (Teams, OneDrive, mail…). Dans un aperçu, les ventes ne sont pas gardées et l'export ne fonctionne pas.":"Ce navigateur bloque l'enregistrement des ventes. Elles seront perdues à la fermeture de la fenêtre.";
+  if(modal)openOv("ovWarn");
+}
+
+/* ===== Dernière vente ===== */
+function renderLast(){
+  const s=sales[sales.length-1],el=document.getElementById("last");
+  if(!s||s.annule){el.hidden=true;return}
+  el.hidden=false;
+  document.getElementById("lastTxt").innerHTML=`Dernière vente : <b>n° ${String(s.no).padStart(3,"0")}</b>, ${modeLbl(s)}, <b>${eur(s.total)}</b>`;
+}
+function undoLast(){
+  sync();
+  const s=sales[sales.length-1];if(!s||s.annule)return;
+  ask(`Annuler la vente n° ${String(s.no).padStart(3,"0")} ?`,`${eur(s.total)} (${modeLbl(s)}) seront retirés du bilan. Utile si la carte a été refusée.`,()=>{
+    s.annule=true;store.set(KEY_SALES,sales);cloudCancel(s.uid);updateSession();renderLast();toast("Vente annulée")});
+}
+
+/* ===== Tickets en attente ===== */
+function snapshot(){return {cart:{...cart},order:[...order],remise:{...remise},t:total(),n:nbArticles(),at:Date.now(),client:clientVal()}}
+function park(){
+  sync();
+  if(!nbArticles())return;
+  parkedList.push(snapshot());store.set(KEY_PARK,parkedList);clearCart();toast("Ticket mis en attente");
+}
+function resume(i){
+  sync();
+  const p=parkedList[i];if(!p)return;
+  parkedList.splice(i,1);
+  if(nbArticles())parkedList.push(snapshot());
+  store.set(KEY_PARK,parkedList);
+  cart=p.cart;order=p.order.filter(id=>cart[id]);clientIn().value=p.client||"";setRemise(p.remise.type,p.remise.val);refresh();
+}
+function renderParked(){
+  const el=document.getElementById("parked");
+  el.innerHTML=parkedList.length?`<span class="pz">En attente</span>`+parkedList.map((p,i)=>`<button onclick="resume(${i})" title="Reprendre ce ticket">${p.client?esc(p.client):new Date(p.at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})} · ${p.n} art. · <b>${eur(p.t)}</b></button>`).join(""):"";
+}
+
+/* ===== Ouverture de caisse ===== */
+function applyCfg(){
+  document.getElementById("brandSub").textContent="Braderie · "+cfg.name;
+  document.title=cfg.name+" — Braderie IZAC";
+}
+function openSetup(edit){
+  document.getElementById("setupTitle").textContent=edit?"Réglages de la caisse":"Ouvrir la caisse";
+  document.getElementById("setupOk").textContent=edit?"Enregistrer":"Ouvrir la caisse";
+  document.getElementById("cfgName").value=cfg.name||"Caisse 1";
+  document.getElementById("cfgFond").value=cfg.fond||"";
+  document.getElementById("cfgCode").value=cfg.code||"";
+  document.getElementById("codeField").hidden=document.getElementById("codeHint").hidden=!FIREBASE_CONFIG;
+  openOv("ovSetup");setTimeout(()=>document.getElementById("cfgName").select(),30);
+}
+function saveSetup(){
+  const n=document.getElementById("cfgName").value.trim()||"Caisse 1";
+  const f=parseFloat(document.getElementById("cfgFond").value);
+  const code=document.getElementById("cfgCode").value.trim();
+  if(FIREBASE_CONFIG&&code.length<8){toast("Saisissez le code braderie (8 caractères minimum)");document.getElementById("cfgCode").focus();return}
+  const codeChanged=FIREBASE_CONFIG&&code!==(cfg.code||"");
+  cfg={name:n,fond:isNaN(f)||f<0?0:r2(f),opened:true,code};store.set(KEY_CFG,cfg);
+  sales.forEach(x=>{if(!x.caisse)x.caisse=n});store.set(KEY_SALES,sales);
+  if(cloud.on)cloudSaveCaisse();
+  if(codeChanged){location.reload();return}
+  closeOv("ovSetup");applyCfg();refresh();
+  if(document.getElementById("vStats").classList.contains("on"))renderStats();
+}
+document.getElementById("cfgFond").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();FIREBASE_CONFIG?document.getElementById("cfgCode").focus():saveSetup()}});
+document.getElementById("cfgCode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();saveSetup()}});
+document.getElementById("cfgName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();document.getElementById("cfgFond").focus()}});
+function openCash(){
+  const t=total();
+  document.getElementById("cashDue").textContent=eur(t);
+  const inp=document.getElementById("cashIn");inp.value="";
+  const opts=[...new Set([t,Math.ceil(t/5)*5,Math.ceil(t/10)*10,Math.ceil(t/20)*20,Math.ceil(t/50)*50,Math.ceil(t/100)*100])].filter(v=>v>=t).slice(0,4);
+  document.getElementById("quick").innerHTML=opts.map(v=>`<button onclick="setCash(${v})">${eur(v)}</button>`).join("");
+  calcRendu();openOv("ovCash");setTimeout(()=>inp.focus(),30);
+}
+function setCash(v){document.getElementById("cashIn").value=v;calcRendu()}
+function calcRendu(){
+  const t=total(),v=parseFloat(document.getElementById("cashIn").value);
+  const el=document.getElementById("rendu"),ok=document.getElementById("cashOk");
+  el.className="rendu";
+  if(isNaN(v)){el.classList.add("wait");el.innerHTML="<span>Monnaie à rendre</span><strong>—</strong>";ok.disabled=false;return}
+  const r=r2(v-t);
+  if(r<0){el.classList.add("bad");el.innerHTML=`<span>Il manque</span><strong>${eur(-r)}</strong>`;ok.disabled=true}
+  else{el.innerHTML=`<span>Monnaie à rendre</span><strong>${eur(r)}</strong>`;ok.disabled=false}
+}
+document.getElementById("cashIn").addEventListener("input",calcRendu);
+document.getElementById("cashIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!document.getElementById("cashOk").disabled)confirmCash()}});
+function confirmCash(){const v=parseFloat(document.getElementById("cashIn").value);closeOv("ovCash");pay("Espèces",isNaN(v)?null:v)}
+
+/* ===== Session / horloge ===== */
+const okSales=()=>sales.filter(s=>!s.annule);
+function updateSession(){
+  const o=okSales();
+  document.getElementById("sCa").textContent=eur(o.reduce((a,s)=>a+s.total,0));
+  document.getElementById("sNb").textContent=o.length;
+  document.getElementById("sArt").textContent=o.reduce((a,s)=>a+s.lignes.reduce((b,l)=>b+l.qte,0),0);
+}
+function tick(){const d=new Date();
+  document.getElementById("clock").textContent=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("day").textContent=cap(d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}
+setInterval(tick,10000);
+
+/* ===== Bilan ===== */
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const dayLbl=k=>cap(new Date(k+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}));
+function bilanBase(){const b=(cloud.on&&cloud.ready)?cloud.sales:sales;return b.map(x=>({...x,caisse:x.caisse||cfg.name}))}
+function fillSelectors(){
+  const base=bilanBase(),dS=document.getElementById("stDay"),cS=document.getElementById("stCaisse");
+  const dv=dS.value||"today",cv=cS.value||"all",today=dayKey(new Date());
+  const days=[...new Set(base.map(x=>dayKey(x.date)))].filter(k=>k!==today).sort().reverse();
+  dS.innerHTML=`<option value="today">Aujourd'hui</option><option value="all">Toute la braderie</option>`+days.map(k=>`<option value="${k}">${dayLbl(k)}</option>`).join("");
+  dS.value=[...dS.options].some(o=>o.value===dv)?dv:"today";
+  const cs=[...new Set(base.map(x=>x.caisse))].sort((a,b)=>a.localeCompare(b,"fr"));
+  cS.innerHTML=`<option value="all">Toutes les caisses</option>`+cs.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  cS.value=[...cS.options].some(o=>o.value===cv)?cv:"all";
+  cS.hidden=cs.length<2&&cv==="all";
+}
+function bilanList(){
+  const dv=document.getElementById("stDay").value||"today",cv=document.getElementById("stCaisse").value||"all",today=dayKey(new Date());
+  return bilanBase().filter(x=>(dv==="all"||dayKey(x.date)===(dv==="today"?today:dv))&&(cv==="all"||x.caisse===cv)).sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
+function renderStats(){
+  sync();fillSelectors();
+  const list=bilanList(),multi=new Set(bilanBase().map(x=>x.caisse)).size>1;
+  const o=list.filter(x=>!x.annule);
+  const ca=r2(o.reduce((a,s)=>a+s.total,0));
+  const cb=r2(o.reduce((a,s)=>a+partCB(s),0));
+  const es=r2(o.reduce((a,s)=>a+partES(s),0));
+  const nbA=o.reduce((a,s)=>a+s.lignes.reduce((b,l)=>b+l.qte,0),0);
+  const rem=r2(o.reduce((a,s)=>a+s.remise,0));
+  document.getElementById("stDate").textContent=cap(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
+  document.getElementById("kCa").textContent=eur(ca);
+  document.getElementById("kCb").textContent=eur(cb);
+  document.getElementById("kEs").textContent=eur(es);
+  document.getElementById("kNb").textContent=o.length;
+  document.getElementById("kArt").textContent=nbA;
+  document.getElementById("kPm").textContent=o.length?eur(ca/o.length):"—";
+  document.getElementById("kRem").textContent=eur(rem);
+  const cv=document.getElementById("stCaisse").value||"all",dv=document.getElementById("stDay").value||"today";
+  document.getElementById("stTitle").textContent="Bilan — "+(cv==="all"?(multi?"toutes les caisses":cfg.name):cv);
+  const esOwn=r2(bilanBase().filter(x=>x.caisse===cfg.name&&!x.annule&&dayKey(x.date)===dayKey(new Date())).reduce((a,x)=>a+partES(x),0));
+  document.getElementById("drawerTxt").textContent=`Tiroir attendu de ${cfg.name} aujourd'hui : fond ${eur(cfg.fond||0)} + espèces ${eur(esOwn)}`;
+  document.getElementById("kDrawer").textContent=eur((cfg.fond||0)+esOwn);
+  document.getElementById("split").innerHTML=ca?`<div style="width:${cb/ca*100}%;background:var(--carte)" data-tip="Carte : ${eur(cb)} (${Math.round(cb/ca*100)} %)"></div><div style="width:${es/ca*100}%;background:var(--especes)" data-tip="Espèces : ${eur(es)} (${Math.round(es/ca*100)} %)"></div>`:"";
+
+  // par catégorie (montant brut, avant remise)
+  const bc=GRILLE.map(g=>{let m=0,q=0;o.forEach(s=>s.lignes.forEach(l=>{if(l.cat===g.cat){m+=l.pu*l.qte;q+=l.qte}}));return {g,m,q}});
+  const mx=Math.max(...bc.map(x=>x.m),1);
+  document.getElementById("byCat").innerHTML=o.length?bc.map(({g,m,q})=>`<div class="hbar" style="--c:${g.c}" data-tip="${g.label} : ${q} article${q>1?"s":""}, ${eur(m)}">
+      <div class="t">${g.label}</div><div class="track"><div class="fill" style="width:${m/mx*100}%"></div></div>
+      <div class="v">${eur(m)}<small>${q} art.</small></div></div>`).join("")+`<div class="muted" style="padding:8px 0 0;font-size:12px">Montants avant remise.</div>`
+    :`<div class="muted">Les ventes apparaîtront ici dès le premier ticket.</div>`;
+
+  // par heure
+  const hrs={};o.forEach(s=>{const h=new Date(s.date).getHours();hrs[h]=(hrs[h]||0)+s.total});
+  const keys=Object.keys(hrs).map(Number);
+  if(keys.length){
+    const a=Math.min(...keys),b=Math.max(...keys),hm=Math.max(...Object.values(hrs));const H=[];for(let h=a;h<=b;h++)H.push(h);
+    document.getElementById("byHour").innerHTML=`<div class="hours">${H.map(h=>`<div class="col" data-tip="${h} h – ${h+1} h : ${eur(hrs[h]||0)}"><div class="b" style="height:${(hrs[h]||0)/hm*100}%"></div></div>`).join("")}</div>
+      <div class="hlabels">${H.map(h=>`<span>${h} h</span>`).join("")}</div>`;
+  }else document.getElementById("byHour").innerHTML=`<div class="muted">Aucune vente pour l'instant.</div>`;
+
+  // par article
+  const agg={};o.forEach(s=>s.lignes.forEach(l=>{const k=l.cat+"|"+l.article;agg[k]=agg[k]||{cat:l.cat,art:l.article,q:0,m:0};agg[k].q+=l.qte;agg[k].m+=l.pu*l.qte}));
+  const rows=Object.values(agg).sort((x,y)=>y.m-x.m);
+  document.getElementById("tArt").innerHTML=`<tr><th>Article</th><th class="r">Qté</th><th class="r">Montant</th></tr>`+
+    (rows.length?rows.map(x=>`<tr style="--c:${grp(x.cat).c}"><td><i></i>${esc(x.art)}</td><td class="r">${x.q}</td><td class="r">${eur(x.m)}</td></tr>`).join(""):`<tr><td colspan="3" class="muted">Aucune vente.</td></tr>`);
+
+  // tickets
+  document.getElementById("tHist").innerHTML=`<tr><th>N°</th><th>Heure</th><th>Paiement</th><th class="r">Total</th><th></th></tr>`+
+    (list.length?list.slice().reverse().map(s=>{const d=new Date(s.date);
+      return `<tr class="${s.annule?"cancel":""}">
+        <td>${String(s.no||"").padStart(3,"0")}${multi?`<div><span class="cname">${esc(s.caisse)}</span></div>`:""}</td>
+        <td>${dv!=="today"?d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" ":""}${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}${s.client?`<div style="font-weight:700">${esc(s.client)}</div>`:""}<div class="det">${esc(s.lignes.map(l=>l.qte+" × "+l.article).join(", "))}</div></td>
+        <td>${s.annule?'<span class="tag an">Annulé</span>':s.mode==="CB"?'<span class="tag cb">Carte</span>':s.mode==="Mixte"?`<span class="tag mx">Mixte</span><div class="det">CB ${eur(partCB(s))} + esp. ${eur(partES(s))}</div>`:'<span class="tag es">Espèces</span>'}</td>
+        <td class="r tt"><b>${eur(s.total)}</b>${s.remise?`<div class="det">remise ${eur(s.remise)}</div>`:""}</td>
+        <td class="r">${s.annule?"":`<button class="linkbtn" onclick="cancelSale('${esc(s.uid)}')">annuler</button>`}</td></tr>`}).join(""):`<tr><td colspan="5" class="muted">Aucun ticket.</td></tr>`);
+}
+function cancelSale(uid){sync();const s=bilanBase().find(x=>x.uid===uid);if(!s)return;
+  ask(`Annuler le ticket n° ${String(s.no).padStart(3,"0")} (${esc(s.caisse||cfg.name)}) ?`,`${eur(s.total)} seront retirés du bilan. Le ticket reste visible, barré.`,()=>{sync();const x=sales.find(v=>v.uid===uid);if(x){x.annule=true;store.set(KEY_SALES,sales)}cloudCancel(uid);renderStats();updateSession();renderLast();toast("Ticket annulé")})}
+function resetDay(){
+  sync();
+  if(!sales.length){toast("Aucune vente à clôturer");return}
+  if(cloud.on&&(cloud.pending>0||!cloud.ready||cloud.fromCache)){ask("Ventes pas encore envoyées","Attendez que le voyant passe au vert « En ligne, tout est enregistré » avant de clôturer.",()=>{});document.getElementById("confYes").textContent="Compris";return}
+  ask("Clôturer cette caisse ?",cloud.on?"Les ventes restent enregistrées en ligne. La caisse de ce Mac est remise à zéro et le fond sera redemandé.":"Avant de confirmer, vérifiez que l'export CSV est bien dans Téléchargements. Les ventes sont aussi gardées en archive sur ce Mac.",()=>{sync();exportCSV();
+    try{const a=store.get(KEY_ARCH,[]);a.push({at:new Date().toISOString(),caisse:cfg.name,sales});store.set(KEY_ARCH,a.slice(-15))}catch(e){}
+    sales=[];store.set(KEY_SALES,sales);parkedList=[];store.set(KEY_PARK,parkedList);cfg.opened=false;cfg.fond=0;store.set(KEY_CFG,cfg);renderStats();updateSession();refresh();toast("Caisse clôturée");setTimeout(()=>openSetup(false),600)});
+}
+function rowsFor(list,caisse){
+  const head=["Caisse","Ticket","Date","Heure","Mode","Statut","Catégorie","Article","PU","Qté","Montant ligne","Sous-total ticket","Remise ticket","Total ticket","Reçu espèces","Client","Part carte","Part espèces"];
+  const out=[head];
+  list.forEach(s=>{const d=new Date(s.date);
+    s.lignes.forEach((l,j)=>out.push([s.caisse||caisse||cfg.name,s.no,d.toLocaleDateString("fr-FR"),d.toLocaleTimeString("fr-FR"),s.mode,s.annule?"Annulé":"OK",l.cat,l.article,l.pu,l.qte,r2(l.pu*l.qte),
+      j===0?s.sousTotal:"",j===0?s.remise:"",j===0?s.total:"",j===0&&s.recu!=null?s.recu:"",s.client||"",j===0?partCB(s):"",j===0?partES(s):""]))});
+  return out;
+}
+function exportCSV(){
+  sync();fillSelectors();
+  const list=bilanList();
+  if(!list.length){toast("Aucune vente à exporter pour cette sélection");return}
+  const out=rowsFor(list);
+  const csv="﻿"+out.map(r=>r.map(v=>{v=typeof v==="number"?String(v).replace(".",","):String(v);return /[;"\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v}).join(";")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  const cv=document.getElementById("stCaisse").value||"all",dv=document.getElementById("stDay").value||"today";
+  a.download="braderie_izac_"+(cv==="all"?"toutes_caisses":cv).replace(/[^\w-]+/g,"_")+"_"+(dv==="all"?"toute_la_braderie":dv==="today"?dayKey(new Date()):dv)+".csv";document.body.appendChild(a);a.click();a.remove();
+  toast("Export lancé : fichier dans Téléchargements. Sinon, utilisez « Copier les ventes ».");
+}
+function copyCSV(){
+  sync();fillSelectors();
+  const list=bilanList();
+  if(!list.length){toast("Aucune vente à copier pour cette sélection");return}
+  const tsv=rowsFor(list).map(r=>r.map(v=>typeof v==="number"?String(v).replace(".",","):String(v).replace(/[\t\n]/g," ")).join("\t")).join("\n");
+  const manual=()=>{const t=document.getElementById("copyTxt");t.value=tsv;openOv("ovCopy");setTimeout(()=>{t.focus();t.select()},30)};
+  const legacy=()=>{try{const t=document.createElement("textarea");t.value=tsv;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();return ok}catch(e){return false}};
+  const done=()=>toast(`${list.length} ventes copiées : collez dans Excel (Cmd + V)`);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tsv).then(done,()=>{legacy()?done():manual()})}
+  else{legacy()?done():manual()}
+}
+
+/* ===== Prix ===== */
+function openPrices(){
+  document.getElementById("tPrix").innerHTML=GRILLE.map(g=>`<tr class="ph" style="--c:${g.c}"><td colspan="2"><i></i>${g.label}</td></tr>`+
+    g.items.map(([n])=>{const id=idOf(g.cat,n);return `<tr><td>${esc(n)}</td><td style="text-align:right"><input type="number" step="0.5" min="0" data-id="${esc(id)}" value="${price(id)}"> €</td></tr>`}).join("")).join("");
+  openOv("ovPrix");
+}
+function savePrices(){
+  document.querySelectorAll("#tPrix input").forEach(i=>{const v=parseFloat(i.value),id=i.dataset.id;if(isNaN(v)||v<0)return;if(v===base(id))delete prices[id];else prices[id]=v});
+  store.set(KEY_PRICES,prices);cloudPrices();closeOv("ovPrix");refresh();toast("Prix enregistrés");
+}
+function resetPrices(){closeOv("ovPrix");ask("Revenir aux prix d'origine ?","Tous les prix modifiés reprennent la valeur de la grille tarifaire.",()=>{prices={};store.set(KEY_PRICES,prices);cloudPrices();refresh();toast("Prix d'origine rétablis")})}
+
+/* ===== Synchronisation en ligne ===== */
+const cloud={on:false,ready:false,pending:0,fromCache:true,error:null,sales:[],col:null,root:null,starting:false};
+const slug=t=>String(t||"caisse").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"caisse";
+function mkUid(id){return slug(cfg.name)+"_"+id+"_"+Math.random().toString(36).slice(2,7)}
+function migrate(){let ch=false;sales.forEach(x=>{if(!x.uid){x.uid=slug(x.caisse||cfg.name)+"_"+x.id;ch=true}if(!x.caisse){x.caisse=cfg.name;ch=true}});if(ch)store.set(KEY_SALES,sales)}
+function setSync(){
+  const el=document.getElementById("sync"),t=document.getElementById("syncTxt");if(!el)return;
+  let cls="",txt="";
+  if(!FIREBASE_CONFIG){cls="";txt="Mode local : ventes gardées sur ce Mac uniquement"}
+  else if(!cfg.code){cls="wait";txt="Code braderie manquant : ouvrez Réglages de la caisse"}
+  else if(cloud.error){cls="err";txt="Pas de connexion au serveur. Les ventes sont gardées sur ce Mac et seront envoyées dès que possible."}
+  else if(!cloud.on||!cloud.ready){cls="wait";txt="Connexion au serveur…"}
+  else if(!navigator.onLine||cloud.fromCache){cls="wait";txt=cloud.pending?`Hors ligne : ${cloud.pending} vente${cloud.pending>1?"s":""} en attente d'envoi`:"Hors ligne : les ventes seront envoyées au retour du réseau"}
+  else if(cloud.pending){cls="wait";txt=`Envoi en cours : ${cloud.pending} vente${cloud.pending>1?"s":""}`}
+  else{cls="ok";txt="En ligne : tout est enregistré"}
+  el.className="sync "+cls;t.textContent=txt;
+}
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error("chargement "+src));document.head.appendChild(sc)})}
+function cloudPut(x){
+  if(!cloud.on||!x)return;
+  const d={...x,caisse:x.caisse||cfg.name,maj:Date.now()};delete d.id_local;
+  cloud.col.doc(x.uid).set(d).then(()=>{cloud.error=null;setSync()}).catch(e=>{cloud.error=e.message||String(e);setSync()});
+}
+function cloudCancel(uid){
+  if(!cloud.on||!uid)return;
+  cloud.col.doc(uid).set({annule:true,maj:Date.now()},{merge:true}).catch(e=>{cloud.error=e.message||String(e);setSync()});
+}
+function cloudPrices(){if(cloud.on)cloud.root.collection("config").doc("prix").set({prix:prices,maj:Date.now()}).catch(()=>{})}
+function cloudSaveCaisse(){if(cloud.on)cloud.root.collection("caisses").doc(slug(cfg.name)).set({nom:cfg.name,fond:cfg.fond||0,maj:Date.now()},{merge:true}).catch(()=>{})}
+function reconcile(){
+  /* renvoie au serveur toute vente de ce Mac qu'il ne connaît pas encore (vente faite hors ligne, connexion perdue…) */
+  sync();migrate();
+  const known=new Set(cloud.sales.map(x=>x.uid));let n=0;
+  sales.forEach(x=>{if(!known.has(x.uid)){cloudPut(x);n++}});
+  if(n)toast(`${n} vente${n>1?"s":""} de ce Mac envoyée${n>1?"s":""} au serveur`);
+}
+function mergeOwn(){
+  /* une annulation faite depuis une autre caisse est reportée sur la copie de ce Mac */
+  let ch=false;const byUid=new Map(cloud.sales.map(x=>[x.uid,x]));
+  sales.forEach(x=>{const c=byUid.get(x.uid);if(c&&c.annule&&!x.annule){x.annule=true;ch=true}});
+  if(ch)store.set(KEY_SALES,sales);
+}
+async function cloudStart(){
+  setSync();
+  if(!FIREBASE_CONFIG||!cfg.code||cloud.starting)return;
+  cloud.starting=true;
+  try{
+    for(const f of ["app","auth","firestore"])await loadScript(FIREBASE_SDK+f+"-compat.js");
+    if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+    const db=firebase.firestore();
+    try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
+    await firebase.auth().signInAnonymously();
+    cloud.root=db.collection("braderies").doc(cfg.code);
+    cloud.col=cloud.root.collection("ventes");
+    cloud.on=true;cloud.error=null;setSync();
+    cloud.col.onSnapshot({includeMetadataChanges:true},snap=>{
+      cloud.sales=snap.docs.map(d=>d.data());
+      cloud.pending=snap.docs.filter(d=>d.metadata.hasPendingWrites).length;
+      cloud.fromCache=snap.metadata.fromCache;
+      if(!snap.metadata.fromCache)cloud.error=null;
+      const first=!cloud.ready;cloud.ready=true;
+      if(first)reconcile();
+      mergeOwn();setSync();updateSession();renderLast();
+      if(document.getElementById("vStats").classList.contains("on"))renderStats();
+    },e=>{cloud.error=e.message||String(e);setSync()});
+    cloud.root.collection("config").doc("prix").onSnapshot(d=>{
+      if(d.exists){const p=(d.data()||{}).prix||{};if(JSON.stringify(p)!==JSON.stringify(prices)){prices=p;store.set(KEY_PRICES,prices);refresh()}}
+    },()=>{});
+    cloudSaveCaisse();
+  }catch(e){cloud.error=e.message||String(e);cloud.on=false;setSync()}
+  finally{cloud.starting=false}
+}
+window.addEventListener("online",()=>{setSync();if(!cloud.on)cloudStart()});
+window.addEventListener("offline",setSync);
+window.addEventListener("beforeunload",e=>{if(cloud.on&&cloud.pending>0){e.preventDefault();e.returnValue="Des ventes ne sont pas encore envoyées au serveur."}});
+setInterval(()=>{if(FIREBASE_CONFIG&&cfg.code&&!cloud.on&&!cloud.starting&&navigator.onLine)cloudStart()},30000);
+
+/* ===== Interface ===== */
+function show(v){
+  ["caisse","stats"].forEach(k=>{document.getElementById(k==="caisse"?"vCaisse":"vStats").classList.toggle("on",k===v);document.getElementById(k==="caisse"?"tCaisse":"tStats").classList.toggle("on",k===v)});
+  if(v==="stats")renderStats();
+}
+function openOv(id){document.getElementById(id).classList.add("on")}
+function closeOv(id){document.getElementById(id).classList.remove("on")}
+function ask(msg,sub,fn){document.getElementById("confYes").textContent="Confirmer";document.getElementById("confMsg").textContent=msg;document.getElementById("confSub").textContent=sub||"";
+  document.getElementById("confYes").onclick=()=>{closeOv("ovConf");fn()};openOv("ovConf")}
+document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o&&!(o.id==="ovSetup"&&!cfg.opened))o.classList.remove("on")}));
+document.addEventListener("keydown",e=>{
+  const open=document.querySelector(".ov.on");
+  if(e.key==="Escape"&&open){if(open.id==="ovSetup"&&!cfg.opened)return;open.classList.remove("on");return}
+  if(open&&open.id==="ovDone"&&e.key==="Enter"&&!e.repeat&&Date.now()-doneAt>400){e.preventDefault();closeOv("ovDone");return}
+  if(open&&open.id==="ovWarn"&&e.key==="Escape"){return}
+  if(open&&open.id==="ovCB"&&e.key==="Enter"&&!e.repeat&&Date.now()-cbAt>300){e.preventDefault();confirmCB();return}
+  if(!open&&document.getElementById("vCaisse").classList.contains("on")&&!["INPUT","TEXTAREA"].includes((document.activeElement||{}).tagName)&&e.key.length===1&&/[a-zà-ÿ]/i.test(e.key)&&!e.metaKey&&!e.ctrlKey){qIn.focus()}
+});
+const tip=document.getElementById("tip");
+document.addEventListener("mousemove",e=>{const t=e.target.closest("[data-tip]");if(!t){tip.style.display="none";return}
+  tip.textContent=t.dataset.tip;tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=(e.clientY-36)+"px"});
+let tt;function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2000)}
+
+window.addEventListener("storage",e=>{if(!e.key||e.key.startsWith("izac_braderie")){sync();if(e.key===KEY_PRICES)prices=store.get(KEY_PRICES,{});applyCfg();refresh();updateSession();if(document.getElementById("vStats").classList.contains("on"))renderStats()}});
+migrate();applyCfg();renderFilters();refresh();updateSession();tick();setSync();cloudStart();
+if(!checkStorage()||framed){storageOK=checkStorage();showWarn(true,true)}
+else if(!cfg.opened||(FIREBASE_CONFIG&&!cfg.code))openSetup(false);
+</script>
+</body>
+</html>
