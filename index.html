@@ -162,7 +162,7 @@ body.warned .app{padding-top:40px}
 .steps{margin:0 0 18px;padding-left:20px;line-height:1.6}
 .tag.mx{background:#f1ebfa;color:#6b3fa0}
 #ovMix label{display:block;margin-top:2px}
-#ovMix input[type=number]{font-size:24px;padding:9px 12px;margin:6px 0 10px}
+#ovMix input[type=number],#ovMix input.numin{font-size:24px;padding:9px 12px;margin:6px 0 10px}
 #ovMix .rendu{margin-bottom:12px;padding:10px 14px}
 #ovMix .rendu strong{font-size:24px}
 .cbamt{font-size:52px;font-weight:800;letter-spacing:-.02em;color:var(--carte);text-align:center;background:#eef2fb;border-radius:14px;padding:16px 10px;margin:4px 0 18px}
@@ -201,8 +201,8 @@ body.warned .app{padding-top:40px}
 .modal h4{margin:0 0 4px;font-size:20px;font-weight:800}
 .modal .sub{color:var(--gris);margin:0 0 18px}
 .modal label{font-size:13px;font-weight:600;color:var(--gris)}
-.modal input[type=number]{width:100%;font:inherit;font-size:30px;font-weight:800;padding:12px 14px;border:2px solid var(--trait);border-radius:12px;margin:6px 0 12px}
-.modal input[type=number]:focus{border-color:var(--especes);outline:none}
+.modal input[type=number],.modal input.numin{width:100%;font:inherit;font-size:30px;font-weight:800;padding:12px 14px;border:2px solid var(--trait);border-radius:12px;margin:6px 0 12px}
+.modal input[type=number]:focus,.modal input.numin:focus{border-color:var(--especes);outline:none}
 .bills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .bills button{border:1px solid var(--trait);background:#f6f8fa;border-radius:10px;padding:11px 0;font-size:15px;font-weight:700;cursor:pointer}
 .bills button:hover{border-color:var(--especes)}
@@ -227,7 +227,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .ptable td{padding:7px 0;border-bottom:1px solid var(--trait-2)}
 .ptable .ph td{padding-top:16px;font-weight:800;border:0}
 .ptable .ph i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:8px}
-.ptable input{width:90px;padding:7px 8px;border:1px solid var(--trait);border-radius:8px;font:inherit;font-weight:700;text-align:right}
+.ptable input,.ptable input.numin{width:90px;padding:7px 8px;border:1px solid var(--trait);border-radius:8px;font:inherit;font-weight:700;text-align:right}
 
 /* ---------- Bilan ---------- */
 #vStats{display:none;height:100vh;overflow:auto}
@@ -389,8 +389,9 @@ tr.cancel td.tt{text-decoration:line-through}
         <div><h1 id="stTitle">Bilan de la braderie</h1><p id="stDate"></p>
           <div class="stsel"><select id="stDay" aria-label="Journée" onchange="renderStats()"></select><select id="stCaisse" aria-label="Caisse" onchange="renderStats()"></select></div></div>
         <div class="acts">
-          <button class="btn dark" onclick="exportCSV()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Exporter les ventes (CSV)</button>
+          <button class="btn dark" onclick="exportXLSX()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Exporter le bilan (Excel)</button>
+          <button class="btn light" onclick="exportCSV()">Exporter les ventes (CSV)</button>
           <button class="btn light" onclick="copyCSV()">Copier les ventes (Excel)</button>
           <button class="btn light" onclick="openSetup(true)">Réglages de la caisse</button>
           <button class="btn light" onclick="openPrices()">Modifier les prix</button>
@@ -435,7 +436,7 @@ tr.cancel td.tt{text-decoration:line-through}
     <h4>Paiement en espèces</h4>
     <p class="sub">À encaisser : <b id="cashDue"></b></p>
     <label for="cashIn">Montant reçu du client</label>
-    <input id="cashIn" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+    <input id="cashIn" class="numin" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
     <div class="bills" id="quick"></div>
     <div class="rendu wait" id="rendu"><span>Monnaie à rendre</span><strong>—</strong></div>
     <div class="mbtns">
@@ -469,10 +470,10 @@ tr.cancel td.tt{text-decoration:line-through}
     <h4>Paiement mixte</h4>
     <p class="sub">Total à payer : <b id="mixDue"></b>. Passez d'abord la part carte sur le TPE.</p>
     <label for="mixCB">Montant payé par carte</label>
-    <input id="mixCB" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+    <input id="mixCB" class="numin" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
     <div class="rendu wait" id="mixRest"><span>Reste à payer en espèces</span><strong>—</strong></div>
     <label for="mixCash">Espèces reçues du client</label>
-    <input id="mixCash" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Laisser vide si compte juste">
+    <input id="mixCash" class="numin" type="text" inputmode="decimal" autocomplete="off" placeholder="Laisser vide si compte juste">
     <div class="bills" id="mixQuick"></div>
     <div class="rendu wait" id="mixRendu"><span>Monnaie à rendre</span><strong>—</strong></div>
     <div class="mbtns">
@@ -510,7 +511,7 @@ tr.cancel td.tt{text-decoration:line-through}
   <div class="modal">
     <h4>Remise en euros</h4>
     <p class="sub">Montant déduit du total du ticket.</p>
-    <input id="remIn" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0">
+    <input id="remIn" class="numin" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
     <div class="mbtns">
       <button class="btn light" onclick="closeOv('ovRem')">Annuler</button>
       <button class="btn ok" onclick="applyRemEur()">Appliquer la remise</button>
@@ -539,7 +540,7 @@ tr.cancel td.tt{text-decoration:line-through}
       <input id="cfgName" type="text" maxlength="24" placeholder="Caisse 1"></div>
     <p class="hint">Avec deux Mac, nommez-les Caisse 1 et Caisse 2 : le nom apparaît sur les tickets et dans l'export.</p>
     <div class="field"><label for="cfgFond">Fond de caisse en espèces</label>
-      <input id="cfgFond" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0"></div>
+      <input id="cfgFond" class="numin" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
     <p class="hint">La monnaie mise dans le tiroir avant la première vente. Le bilan en déduit ce que le tiroir doit contenir.</p>
     <div class="field" id="codeField"><label for="cfgCode">Code braderie</label>
       <input id="cfgCode" type="text" maxlength="40" autocomplete="off" placeholder="Code donné par le responsable"></div>
@@ -588,6 +589,8 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "377147171686",
   appId: "1:377147171686:web:ebc31062f02633de699ea7"
 };
+/* Code braderie intégré : toutes les caisses partagent automatiquement le même bilan. */
+const BRADERIE_CODE = "izac2026";
 const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/10.14.1/firebase-";
 
 /* ===== Grille tarifaire (grille_tarifaire_corrigee.xlsx) ===== */
@@ -623,6 +626,7 @@ const store={
 let prices=store.get(KEY_PRICES,{});
 let sales=store.get(KEY_SALES,[]);
 let cfg=store.get(KEY_CFG,{name:"Caisse 1",fond:0,opened:false});
+if(BRADERIE_CODE&&cfg.code!==BRADERIE_CODE){cfg.code=BRADERIE_CODE;try{localStorage.setItem(KEY_CFG,JSON.stringify(cfg))}catch(e){}}
 let parkedList=store.get(KEY_PARK,[]);
 const KEY_ARCH="izac_braderie_archives";
 /* relit toujours le stockage avant d'écrire : deux fenêtres ouvertes ne s'écrasent plus */
@@ -637,6 +641,7 @@ const nameOf=id=>id.split("|")[1];
 const grp=cat=>GRILLE.find(g=>g.cat===cat)||{c:"#999",soft:"#f3f3f3",label:cat};
 const base=id=>{const g=grp(catOf(id));const it=(g.items||[]).find(i=>i[0]===nameOf(id));return it?it[1]:0};
 const price=id=>prices[id]!=null?prices[id]:base(id);
+const numv=v=>{v=String(v==null?"":v).trim().replace(/\s|€/g,"").replace(",",".");return /^\d*\.?\d+$/.test(v)?parseFloat(v):NaN};
 const r2=v=>Math.round(v*100)/100;
 const eur=v=>{v=r2(v);return v.toLocaleString("fr-FR",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+" €"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -722,7 +727,7 @@ document.getElementById("remises").addEventListener("click",e=>{
 });
 function setRemise(type,val){remise={type,val};
   document.querySelectorAll("#remises button").forEach(b=>b.classList.toggle("on",type==="pct"?b.dataset.r==String(val):b.dataset.r==="custom"))}
-function applyRemEur(){const v=parseFloat(document.getElementById("remIn").value)||0;setRemise(v?"eur":"pct",v);closeOv("ovRem");refresh()}
+function applyRemEur(){const v=numv(document.getElementById("remIn").value)||0;setRemise(v?"eur":"pct",v);closeOv("ovRem");refresh()}
 document.getElementById("remIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();applyRemEur()}});
 
 /* ===== Paiement ===== */
@@ -767,10 +772,10 @@ function openMix(){
   document.getElementById("mixCB").value="";document.getElementById("mixCash").value="";
   calcMix();mixAt=Date.now();openOv("ovMix");setTimeout(()=>document.getElementById("mixCB").focus(),30);
 }
-function mixParts(){const t=total(),cb=r2(parseFloat(document.getElementById("mixCB").value)||0);return {t,cb,esp:r2(t-cb)}}
+function mixParts(){const t=total(),cb=r2(numv(document.getElementById("mixCB").value)||0);return {t,cb,esp:r2(t-cb)}}
 function calcMix(){
   const {t,cb,esp}=mixParts(),rest=document.getElementById("mixRest"),ren=document.getElementById("mixRendu"),ok=document.getElementById("mixOk");
-  const v=parseFloat(document.getElementById("mixCash").value);
+  const v=numv(document.getElementById("mixCash").value);
   rest.className="rendu";ren.className="rendu";
   if(!(cb>0)||cb>=t){rest.classList.add(cb>=t&&cb>0?"bad":"wait");rest.innerHTML=cb>=t&&cb>0?"<span>La part carte doit être inférieure au total</span><strong>—</strong>":"<span>Reste à payer en espèces</span><strong>—</strong>";
     ren.classList.add("wait");ren.innerHTML="<span>Monnaie à rendre</span><strong>—</strong>";document.getElementById("mixQuick").innerHTML="";ok.disabled=true;return}
@@ -784,7 +789,7 @@ function calcMix(){
 }
 function confirmMix(){
   if(!document.getElementById("ovMix").classList.contains("on")||document.getElementById("mixOk").disabled)return;
-  const {cb,esp}=mixParts(),v=parseFloat(document.getElementById("mixCash").value);
+  const {cb,esp}=mixParts(),v=numv(document.getElementById("mixCash").value);
   closeOv("ovMix");pay("Mixte",isNaN(v)?null:v,{cb,esp});
 }
 ["mixCB","mixCash"].forEach(id=>{const i=document.getElementById(id);i.addEventListener("input",calcMix);
@@ -809,7 +814,7 @@ function undoLast(){
   sync();
   const s=sales[sales.length-1];if(!s||s.annule)return;
   ask(`Annuler la vente n° ${String(s.no).padStart(3,"0")} ?`,`${eur(s.total)} (${modeLbl(s)}) seront retirés du bilan. Utile si la carte a été refusée.`,()=>{
-    s.annule=true;store.set(KEY_SALES,sales);cloudCancel(s.uid);updateSession();renderLast();toast("Vente annulée")});
+    sync();const x=sales.find(v=>v.uid===s.uid);if(x){x.annule=true;store.set(KEY_SALES,sales)}cloudCancel(s.uid);updateSession();renderLast();toast("Vente annulée")});
 }
 
 /* ===== Tickets en attente ===== */
@@ -843,13 +848,13 @@ function openSetup(edit){
   document.getElementById("cfgName").value=cfg.name||"Caisse 1";
   document.getElementById("cfgFond").value=cfg.fond||"";
   document.getElementById("cfgCode").value=cfg.code||"";
-  document.getElementById("codeField").hidden=document.getElementById("codeHint").hidden=!FIREBASE_CONFIG;
+  document.getElementById("codeField").hidden=document.getElementById("codeHint").hidden=!FIREBASE_CONFIG||!!BRADERIE_CODE;
   openOv("ovSetup");setTimeout(()=>document.getElementById("cfgName").select(),30);
 }
 function saveSetup(){
   const n=document.getElementById("cfgName").value.trim()||"Caisse 1";
-  const f=parseFloat(document.getElementById("cfgFond").value);
-  const code=document.getElementById("cfgCode").value.trim();
+  const f=numv(document.getElementById("cfgFond").value);
+  const code=BRADERIE_CODE||document.getElementById("cfgCode").value.trim();
   if(FIREBASE_CONFIG&&code.length<8){toast("Saisissez le code braderie (8 caractères minimum)");document.getElementById("cfgCode").focus();return}
   const codeChanged=FIREBASE_CONFIG&&code!==(cfg.code||"");
   cfg={name:n,fond:isNaN(f)||f<0?0:r2(f),opened:true,code};store.set(KEY_CFG,cfg);
@@ -859,7 +864,7 @@ function saveSetup(){
   closeOv("ovSetup");applyCfg();refresh();
   if(document.getElementById("vStats").classList.contains("on"))renderStats();
 }
-document.getElementById("cfgFond").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();FIREBASE_CONFIG?document.getElementById("cfgCode").focus():saveSetup()}});
+document.getElementById("cfgFond").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();FIREBASE_CONFIG&&!BRADERIE_CODE?document.getElementById("cfgCode").focus():saveSetup()}});
 document.getElementById("cfgCode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();saveSetup()}});
 document.getElementById("cfgName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();document.getElementById("cfgFond").focus()}});
 function openCash(){
@@ -872,7 +877,7 @@ function openCash(){
 }
 function setCash(v){document.getElementById("cashIn").value=v;calcRendu()}
 function calcRendu(){
-  const t=total(),v=parseFloat(document.getElementById("cashIn").value);
+  const t=total(),v=numv(document.getElementById("cashIn").value);
   const el=document.getElementById("rendu"),ok=document.getElementById("cashOk");
   el.className="rendu";
   if(isNaN(v)){el.classList.add("wait");el.innerHTML="<span>Monnaie à rendre</span><strong>—</strong>";ok.disabled=false;return}
@@ -882,7 +887,7 @@ function calcRendu(){
 }
 document.getElementById("cashIn").addEventListener("input",calcRendu);
 document.getElementById("cashIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!document.getElementById("cashOk").disabled)confirmCash()}});
-function confirmCash(){const v=parseFloat(document.getElementById("cashIn").value);closeOv("ovCash");pay("Espèces",isNaN(v)?null:v)}
+function confirmCash(){const v=numv(document.getElementById("cashIn").value);closeOv("ovCash");pay("Espèces",isNaN(v)?null:v)}
 
 /* ===== Session / horloge ===== */
 const okSales=()=>sales.filter(s=>!s.annule);
@@ -1014,14 +1019,64 @@ function copyCSV(){
   else{legacy()?done():manual()}
 }
 
+/* ===== Export du bilan en Excel (.xlsx) ===== */
+const XLSX_SRC=["https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js","https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"];
+let xlsxLoading=null;
+function loadXLSX(){if(window.XLSX)return Promise.resolve();if(!xlsxLoading)xlsxLoading=(async()=>{for(const u of XLSX_SRC){try{await loadScript(u);if(window.XLSX)return}catch(e){}}xlsxLoading=null;throw new Error("connexion")})();return xlsxLoading}
+async function exportXLSX(){
+  sync();fillSelectors();
+  const list=bilanList();
+  if(!list.length){toast("Aucune vente pour cette sélection");return}
+  toast("Préparation du fichier Excel…");
+  try{await loadXLSX()}catch(e){exportCSV();toast("Excel indisponible (pas d'internet) : export CSV lancé à la place, il s'ouvre aussi dans Excel");return}
+  const dv=document.getElementById("stDay").value||"today",cv=document.getElementById("stCaisse").value||"all";
+  const per=dv==="all"?"Toute la braderie":dv==="today"?dayLbl(dayKey(new Date())):dayLbl(dv);
+  const cai=cv==="all"?"Toutes les caisses":cv;
+  const o=list.filter(x=>!x.annule),sum=(a,f)=>r2(a.reduce((t,x)=>t+f(x),0));
+  const ca=sum(o,x=>x.total),cb=sum(o,partCB),es=sum(o,partES),nbA=o.reduce((t,x)=>t+x.lignes.reduce((b,l)=>b+l.qte,0),0),rem=sum(o,x=>x.remise||0);
+  const EUR='#,##0.00 "€"';
+  const wb=XLSX.utils.book_new();
+  const mk=(aoa,widths,euroCols,startRow)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=widths.map(w=>({wch:w}));
+    const rg=XLSX.utils.decode_range(ws["!ref"]);for(let r=startRow||1;r<=rg.e.r;r++)euroCols.forEach(c=>{const a=XLSX.utils.encode_cell({r,c});if(ws[a]&&typeof ws[a].v==="number")ws[a].z=EUR});return ws};
+  /* Synthèse */
+  const syn=[["Bilan braderie IZAC"],["Période",per],["Caisse",cai],["Exporté le",new Date().toLocaleString("fr-FR")],[],
+    ["Indicateur","Valeur"],["Chiffre d'affaires",ca],["Carte",cb],["Espèces",es],["Tickets",o.length],["Articles vendus",nbA],["Panier moyen",o.length?r2(ca/o.length):0],["Remises accordées",rem],["Tickets annulés",list.length-o.length],[]];
+  const euroRows=new Set([6,7,8,11,12]);
+  const caisses=[...new Set(list.map(x=>x.caisse))].sort((a,b)=>a.localeCompare(b,"fr"));
+  const r0=syn.length;syn.push(["Par caisse","Tickets","Chiffre d'affaires","Carte","Espèces"]);
+  caisses.forEach(c=>{const q=o.filter(x=>x.caisse===c);syn.push([c,q.length,sum(q,x=>x.total),sum(q,partCB),sum(q,partES)])});
+  syn.push([]);const r1=syn.length;syn.push(["Par catégorie","Quantité","Montant (avant remise)"]);
+  GRILLE.forEach(g=>{let m=0,q=0;o.forEach(x=>x.lignes.forEach(l=>{if(l.cat===g.cat){m+=l.pu*l.qte;q+=l.qte}}));if(q)syn.push([g.label,q,r2(m)])});
+  const wsS=XLSX.utils.aoa_to_sheet(syn);wsS["!cols"]=[{wch:24},{wch:18},{wch:22},{wch:14},{wch:14}];
+  euroRows.forEach(r=>{const a="B"+(r+1);if(wsS[a])wsS[a].z=EUR});
+  for(let r=r0+1;r<r0+1+caisses.length;r++)[2,3,4].forEach(c=>{const a=XLSX.utils.encode_cell({r,c});if(wsS[a])wsS[a].z=EUR});
+  for(let r=r1+1;r<syn.length;r++){const a=XLSX.utils.encode_cell({r,c:2});if(wsS[a])wsS[a].z=EUR}
+  XLSX.utils.book_append_sheet(wb,wsS,"Synthèse");
+  /* Par article */
+  const agg={};o.forEach(x=>x.lignes.forEach(l=>{const k=l.cat+"|"+l.article;agg[k]=agg[k]||{c:grp(l.cat).label||l.cat,a:l.article,q:0,m:0};agg[k].q+=l.qte;agg[k].m+=l.pu*l.qte}));
+  const art=[["Catégorie","Article","Quantité","Montant (avant remise)"],...Object.values(agg).sort((x,y)=>y.m-x.m).map(z=>[z.c,z.a,z.q,r2(z.m)])];
+  XLSX.utils.book_append_sheet(wb,mk(art,[16,36,10,22],[3]),"Par article");
+  /* Tickets */
+  const tk=[["Caisse","Ticket","Date","Heure","Paiement","Statut","Client","Articles","Sous-total","Remise","Total","Part carte","Part espèces"],
+    ...list.map(x=>{const d=new Date(x.date);return [x.caisse,x.no,d.toLocaleDateString("fr-FR"),d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),x.mode==="CB"?"Carte":x.mode,x.annule?"Annulé":"OK",x.client||"",x.lignes.map(l=>l.qte+" × "+l.article).join(", "),x.sousTotal||0,x.remise||0,x.total,partCB(x),partES(x)]})];
+  XLSX.utils.book_append_sheet(wb,mk(tk,[12,8,11,8,10,9,18,50,12,10,12,12,12],[8,9,10,11,12]),"Tickets");
+  /* Détail des lignes */
+  const det=[["Caisse","Ticket","Date","Heure","Statut","Catégorie","Article","Prix unitaire","Quantité","Montant ligne"]];
+  list.forEach(x=>{const d=new Date(x.date);x.lignes.forEach(l=>det.push([x.caisse,x.no,d.toLocaleDateString("fr-FR"),d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),x.annule?"Annulé":"OK",grp(l.cat).label||l.cat,l.article,l.pu,l.qte,r2(l.pu*l.qte)]))});
+  XLSX.utils.book_append_sheet(wb,mk(det,[12,8,11,8,9,14,36,13,10,14],[7,9]),"Détail des lignes");
+  const fn="bilan_braderie_"+(cv==="all"?"toutes_caisses":cv).replace(/[^\w-]+/g,"_")+"_"+(dv==="all"?"toute_la_braderie":dv==="today"?dayKey(new Date()):dv)+".xlsx";
+  XLSX.writeFile(wb,fn);
+  toast("Bilan Excel téléchargé : "+fn);
+}
+
 /* ===== Prix ===== */
 function openPrices(){
   document.getElementById("tPrix").innerHTML=GRILLE.map(g=>`<tr class="ph" style="--c:${g.c}"><td colspan="2"><i></i>${g.label}</td></tr>`+
-    g.items.map(([n])=>{const id=idOf(g.cat,n);return `<tr><td>${esc(n)}</td><td style="text-align:right"><input type="number" step="0.5" min="0" data-id="${esc(id)}" value="${price(id)}"> €</td></tr>`}).join("")).join("");
+    g.items.map(([n])=>{const id=idOf(g.cat,n);return `<tr><td>${esc(n)}</td><td style="text-align:right"><input class="numin" type="text" inputmode="decimal" autocomplete="off" data-id="${esc(id)}" value="${price(id)}"> €</td></tr>`}).join("")).join("");
   openOv("ovPrix");
 }
 function savePrices(){
-  document.querySelectorAll("#tPrix input").forEach(i=>{const v=parseFloat(i.value),id=i.dataset.id;if(isNaN(v)||v<0)return;if(v===base(id))delete prices[id];else prices[id]=v});
+  document.querySelectorAll("#tPrix input").forEach(i=>{const v=numv(i.value),id=i.dataset.id;if(isNaN(v)||v<0)return;if(v===base(id))delete prices[id];else prices[id]=v});
   store.set(KEY_PRICES,prices);cloudPrices();closeOv("ovPrix");refresh();toast("Prix enregistrés");
 }
 function resetPrices(){closeOv("ovPrix");ask("Revenir aux prix d'origine ?","Tous les prix modifiés reprennent la valeur de la grille tarifaire.",()=>{prices={};store.set(KEY_PRICES,prices);cloudPrices();refresh();toast("Prix d'origine rétablis")})}
@@ -1086,8 +1141,8 @@ async function cloudStart(){
       cloud.pending=snap.docs.filter(d=>d.metadata.hasPendingWrites).length;
       cloud.fromCache=snap.metadata.fromCache;
       if(!snap.metadata.fromCache)cloud.error=null;
-      const first=!cloud.ready;cloud.ready=true;
-      if(first)reconcile();
+      cloud.ready=true;
+      if(!cloud.reconciled&&!snap.metadata.fromCache){cloud.reconciled=true;reconcile()}
       mergeOwn();setSync();updateSession();renderLast();
       if(document.getElementById("vStats").classList.contains("on"))renderStats();
     },e=>{cloud.error=e.message||String(e);setSync()});
